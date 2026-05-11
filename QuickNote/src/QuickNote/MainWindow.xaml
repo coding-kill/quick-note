@@ -1,12 +1,45 @@
-﻿<Window x:Class="QuickNote.MainWindow"
+<Window x:Class="QuickNote.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:QuickNote"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="QuickNote"
+        Width="400"
+        Height="60"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing"
+        LocationChanged="Window_LocationChanged">
 
-    </Grid>
+    <Border CornerRadius="8" Background="#2D2D2D" BorderBrush="#404040" BorderThickness="1">
+        <Grid Margin="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="InputBox"
+                     Grid.Column="0"
+                     FontSize="14"
+                     Padding="8,4"
+                     Background="#1E1E1E"
+                     Foreground="#FFFFFF"
+                     BorderBrush="#404040"
+                     VerticalContentAlignment="Center"
+                     KeyDown="InputBox_KeyDown"/>
+
+            <Button x:Name="SubmitButton"
+                    Grid.Column="1"
+                    Content="确定"
+                    Margin="8,0,0,0"
+                    Padding="12,4"
+                    Click="SubmitButton_Click"
+                    Background="#0078D4"
+                    Foreground="White"
+                    BorderThickness="0"/>
+        </Grid>
+    </Border>
 </Window>
