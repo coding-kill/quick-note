@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace QuickNote.Models;
 
 public class AppConfig

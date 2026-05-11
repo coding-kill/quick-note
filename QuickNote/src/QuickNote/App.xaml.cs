@@ -1,13 +1,61 @@
-﻿using System.Configuration;
-using System.Data;
 using System.Windows;
+using QuickNote.Services;
 
 namespace QuickNote;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
-}
+    private MainWindow? _mainWindow;
+    private HotkeyService? _hotkeyService;
+    private TrayService? _trayService;
+    private ConfigService? _configService;
+    private Models.AppConfig? _config;
 
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _configService = new ConfigService();
+        _config = _configService.Load();
+
+        // 初始化托盘
+        _trayService = new TrayService();
+        _trayService.Initialize(ShowSettings, ExitApp);
+
+        // 初始化主窗口
+        _mainWindow = new MainWindow();
+
+        // 注册全局热键
+        _hotkeyService = new HotkeyService();
+        var registered = _hotkeyService.Register(
+            _mainWindow,
+            _config.Hotkey.Modifiers,
+            _config.Hotkey.Key,
+            () => _mainWindow?.Toggle()
+        );
+
+        if (!registered)
+        {
+            _trayService.ShowNotification(
+                "QuickNote",
+                "快捷键注册失败，可能与其他程序冲突",
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
+    }
+
+    private void ShowSettings()
+    {
+        var settingsWindow = new SettingsWindow();
+        settingsWindow.ShowDialog();
+
+        // 重新加载配置
+        _config = _configService?.Load();
+    }
+
+    private void ExitApp()
+    {
+        _hotkeyService?.Dispose();
+        _trayService?.Dispose();
+        Shutdown();
+    }
+}

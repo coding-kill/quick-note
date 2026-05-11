@@ -38,11 +38,11 @@ public class TrayService : IDisposable
         using var g = Graphics.FromImage(bitmap);
         g.Clear(Color.Transparent);
         g.FillRectangle(Brushes.DodgerBlue, 2, 2, 12, 12);
-        g.DrawString("N", new Font("Arial", 8, FontStyle.Bold), Brushes.White, 3, 2);
+        g.DrawString("N", new Font("Arial", 8, System.Drawing.FontStyle.Bold), Brushes.White, 3, 2);
         return Icon.FromHandle(bitmap.GetHicon());
     }
 
-    public void ShowNotification(string title, string message, ToolTipIcon icon = ToolTipIcon.Info)
+    public void ShowNotification(string title, string message, Forms.ToolTipIcon icon = Forms.ToolTipIcon.Info)
     {
         _notifyIcon?.ShowBalloonTip(3000, title, message, icon);
     }

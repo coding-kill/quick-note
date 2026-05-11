@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Forms;
 using QuickNote.Models;
 using QuickNote.Services;
 
@@ -30,10 +29,11 @@ public partial class SettingsWindow : Window
 
     private void BrowseButton_Click(object sender, RoutedEventArgs e)
     {
-        using var dialog = new FolderBrowserDialog();
+        using var dialog = new System.Windows.Forms.FolderBrowserDialog();
         dialog.SelectedPath = NoteDirectoryBox.Text;
 
         if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+
         {
             NoteDirectoryBox.Text = dialog.SelectedPath;
         }
