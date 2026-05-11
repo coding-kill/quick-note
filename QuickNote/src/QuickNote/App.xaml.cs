@@ -23,7 +23,7 @@ public partial class App : System.Windows.Application
         _trayService.Initialize(ShowSettings, ExitApp);
 
         // 初始化主窗口
-        _mainWindow = new MainWindow();
+        _mainWindow = new MainWindow(_configService, _config);
 
         // 注册全局热键
         _hotkeyService = new HotkeyService();
@@ -48,8 +48,9 @@ public partial class App : System.Windows.Application
         var settingsWindow = new SettingsWindow();
         settingsWindow.ShowDialog();
 
-        // 重新加载配置
+        // 重新加载配置并同步到主窗口
         _config = _configService?.Load();
+        _mainWindow?.ReloadConfig();
     }
 
     private void ExitApp()

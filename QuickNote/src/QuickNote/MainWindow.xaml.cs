@@ -5,19 +5,23 @@ namespace QuickNote;
 
 public partial class MainWindow : Window
 {
-    private readonly Services.NoteService _noteService;
-    private readonly Services.ConfigService _configService;
-    private readonly Models.AppConfig _config;
+    private Services.NoteService _noteService;
+    private Services.ConfigService _configService;
+    private Models.AppConfig _config;
 
-    public MainWindow()
+    public MainWindow(Services.ConfigService configService, Models.AppConfig config)
     {
         InitializeComponent();
 
-        _configService = new Services.ConfigService();
-        _config = _configService.Load();
+        _configService = configService;
+        _config = config;
         _noteService = new Services.NoteService(_config.NoteDirectory);
 
-        // 恢复窗口位置
+        RestoreWindowPosition();
+    }
+
+    private void RestoreWindowPosition()
+    {
         if (_config.LastPosition != null)
         {
             Left = _config.LastPosition.X;
@@ -25,10 +29,15 @@ public partial class MainWindow : Window
         }
         else
         {
-            // 默认居中
             Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
             Top = (SystemParameters.PrimaryScreenHeight - Height) / 2;
         }
+    }
+
+    public void ReloadConfig()
+    {
+        _config = _configService.Load();
+        _noteService = new Services.NoteService(_config.NoteDirectory);
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -38,15 +47,13 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
     {
+        // 保存窗口位置
+        _config.LastPosition = new Models.WindowPosition { X = Left, Y = Top };
+        _configService.Save(_config);
+
         // 最小化而不是关闭
         e.Cancel = true;
         Hide();
-    }
-
-    private void Window_LocationChanged(object sender, EventArgs e)
-    {
-        _config.LastPosition = new Models.WindowPosition { X = Left, Y = Top };
-        _configService.Save(_config);
     }
 
     private void InputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
