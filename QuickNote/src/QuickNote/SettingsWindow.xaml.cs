@@ -1,4 +1,5 @@
 using System.Windows;
+using Microsoft.Win32;
 using QuickNote.Models;
 using QuickNote.Services;
 
@@ -51,6 +52,18 @@ public partial class SettingsWindow : Window
         _config.AutoHide = AutoHideCheckBox.IsChecked ?? true;
 
         _configService.Save(_config);
+
+        // 写入/删除开机自启动注册表
+        if (_config.AutoStart)
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+            key?.SetValue("QuickNote", System.Reflection.Assembly.GetExecutingAssembly().Location);
+        }
+        else
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+            key?.DeleteValue("QuickNote", false);
+        }
 
         DialogResult = true;
         Close();

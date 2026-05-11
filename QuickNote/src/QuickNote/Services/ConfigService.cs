@@ -28,8 +28,9 @@ public class ConfigService
             var json = File.ReadAllText(ConfigPath);
             return JsonSerializer.Deserialize<AppConfig>(json, JsonOptions) ?? new AppConfig();
         }
-        catch
+        catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine($"Failed to load config: {ex.Message}");
             return new AppConfig();
         }
     }

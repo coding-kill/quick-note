@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows;
 using Forms = System.Windows.Forms;
 
@@ -34,13 +35,20 @@ public class TrayService : IDisposable
 
     private Icon CreateIcon()
     {
-        var bitmap = new Bitmap(16, 16);
+        using var bitmap = new Bitmap(16, 16);
         using var g = Graphics.FromImage(bitmap);
         g.Clear(Color.Transparent);
         g.FillRectangle(Brushes.DodgerBlue, 2, 2, 12, 12);
-        g.DrawString("N", new Font("Arial", 8, System.Drawing.FontStyle.Bold), Brushes.White, 3, 2);
-        return Icon.FromHandle(bitmap.GetHicon());
+        g.DrawString("N", new Font("Arial", 8, FontStyle.Bold), Brushes.White, 3, 2);
+        var hIcon = bitmap.GetHicon();
+        var icon = Icon.FromHandle(hIcon);
+        var clonedIcon = (Icon)icon.Clone();
+        DestroyIcon(hIcon);
+        return clonedIcon;
     }
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr handle);
 
     public void ShowNotification(string title, string message, Forms.ToolTipIcon icon = Forms.ToolTipIcon.Info)
     {
@@ -49,6 +57,10 @@ public class TrayService : IDisposable
 
     public void Dispose()
     {
-        _notifyIcon?.Dispose();
+        if (_notifyIcon != null)
+        {
+            _notifyIcon.Visible = false;
+            _notifyIcon.Dispose();
+        }
     }
 }

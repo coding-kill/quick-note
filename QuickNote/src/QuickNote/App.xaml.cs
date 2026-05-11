@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Windows;
 using QuickNote.Services;
 
@@ -10,9 +11,17 @@ public partial class App : System.Windows.Application
     private TrayService? _trayService;
     private ConfigService? _configService;
     private Models.AppConfig? _config;
+    private Mutex? _mutex;
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        _mutex = new Mutex(true, "QuickNote_SingleInstance", out bool isNewInstance);
+        if (!isNewInstance)
+        {
+            Shutdown();
+            return;
+        }
+
         base.OnStartup(e);
 
         _configService = new ConfigService();
@@ -51,6 +60,30 @@ public partial class App : System.Windows.Application
         // 重新加载配置并同步到主窗口
         _config = _configService?.Load();
         _mainWindow?.ReloadConfig();
+
+        // 重新注册热键
+        _hotkeyService?.Dispose();
+        _hotkeyService = new HotkeyService();
+        var registered = _hotkeyService.Register(
+            _mainWindow!,
+            _config!.Hotkey.Modifiers,
+            _config.Hotkey.Key,
+            () => _mainWindow?.Toggle()
+        );
+
+        if (!registered)
+        {
+            _trayService?.ShowNotification(
+                "QuickNote",
+                "快捷键注册失败，可能与其他程序冲突",
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _mutex?.ReleaseMutex();
+        base.OnExit(e);
     }
 
     private void ExitApp()
