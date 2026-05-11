@@ -28,7 +28,15 @@ public class HotkeyService : IDisposable
     public bool Register(Window window, string[] modifiers, string key, Action onHotkeyPressed)
     {
         _onHotkeyPressed = onHotkeyPressed;
-        _windowHandle = new WindowInteropHelper(window).Handle;
+
+        // 确保窗口Handle已创建
+        var helper = new WindowInteropHelper(window);
+        if (helper.Handle == IntPtr.Zero)
+        {
+            helper.EnsureHandle();
+        }
+        _windowHandle = helper.Handle;
+
         _source = HwndSource.FromHwnd(_windowHandle);
         _source?.AddHook(HwndHook);
 
