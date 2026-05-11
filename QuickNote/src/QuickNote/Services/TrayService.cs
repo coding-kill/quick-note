@@ -39,7 +39,7 @@ public class TrayService : IDisposable
         using var g = Graphics.FromImage(bitmap);
         g.Clear(Color.Transparent);
         g.FillRectangle(Brushes.DodgerBlue, 2, 2, 12, 12);
-        g.DrawString("N", new Font("Arial", 8, FontStyle.Bold), Brushes.White, 3, 2);
+        g.DrawString("N", new System.Drawing.Font("Arial", 8, System.Drawing.FontStyle.Bold), Brushes.White, 3, 2);
         var hIcon = bitmap.GetHicon();
         var icon = Icon.FromHandle(hIcon);
         var clonedIcon = (Icon)icon.Clone();
