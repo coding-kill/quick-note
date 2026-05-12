@@ -39,8 +39,11 @@
             </Grid.ColumnDefinitions>
 
             <TextBlock Grid.Column="0" Text="快捷键:" VerticalAlignment="Center"/>
-            <TextBox x:Name="HotkeyBox" Grid.Column="1" Margin="8,0" IsReadOnly="True"/>
-            <Button Grid.Column="2" Content="修改" Click="ChangeHotkey_Click" Padding="12,4"/>
+            <TextBox x:Name="HotkeyBox" Grid.Column="1" Margin="8,0" IsReadOnly="True"
+                     PreviewKeyDown="HotkeyBox_PreviewKeyDown"
+                     GotFocus="HotkeyBox_GotFocus"
+                     LostFocus="HotkeyBox_LostFocus"/>
+            <Button Grid.Column="2" Content="录制" Click="ChangeHotkey_Click" Padding="12,4"/>
         </Grid>
 
         <!-- 开机自启动 -->

@@ -40,9 +40,99 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private bool _isRecordingHotkey = false;
+    private string[] _currentModifiers = Array.Empty<string>();
+    private string _currentKey = "";
+
     private void ChangeHotkey_Click(object sender, RoutedEventArgs e)
     {
-        System.Windows.MessageBox.Show("热键自定义功能开发中...", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+        StartRecording();
+    }
+
+    private void StartRecording()
+    {
+        _isRecordingHotkey = true;
+        _currentModifiers = Array.Empty<string>();
+        _currentKey = "";
+        HotkeyBox.Text = "请按下快捷键...";
+        HotkeyBox.Focus();
+    }
+
+    private void StopRecording()
+    {
+        _isRecordingHotkey = false;
+
+        if (!string.IsNullOrEmpty(_currentKey))
+        {
+            var modifiers = new List<string>();
+            if (_currentModifiers.Contains("Ctrl")) modifiers.Add("Ctrl");
+            if (_currentModifiers.Contains("Alt")) modifiers.Add("Alt");
+            if (_currentModifiers.Contains("Shift")) modifiers.Add("Shift");
+            if (_currentModifiers.Contains("Win")) modifiers.Add("Win");
+
+            _config.Hotkey.Modifiers = modifiers.ToArray();
+            _config.Hotkey.Key = _currentKey;
+            HotkeyBox.Text = string.Join(" + ", modifiers) + " + " + _currentKey;
+        }
+        else
+        {
+            HotkeyBox.Text = string.Join(" + ", _config.Hotkey.Modifiers) + " + " + _config.Hotkey.Key;
+        }
+    }
+
+    private void HotkeyBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (!_isRecordingHotkey) return;
+
+        e.Handled = true;
+
+        // 获取修饰键
+        var modifiers = new List<string>();
+        if (System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.LeftCtrl) ||
+            System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.RightCtrl))
+            modifiers.Add("Ctrl");
+        if (System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.LeftAlt) ||
+            System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.RightAlt))
+            modifiers.Add("Alt");
+        if (System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.LeftShift) ||
+            System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.RightShift))
+            modifiers.Add("Shift");
+        if (System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.LWin) ||
+            System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.RWin))
+            modifiers.Add("Win");
+
+        _currentModifiers = modifiers.ToArray();
+
+        // 忽略单独的修饰键
+        var key = e.Key;
+        if (key == System.Windows.Input.Key.LeftCtrl || key == System.Windows.Input.Key.RightCtrl ||
+            key == System.Windows.Input.Key.LeftAlt || key == System.Windows.Input.Key.RightAlt ||
+            key == System.Windows.Input.Key.LeftShift || key == System.Windows.Input.Key.RightShift ||
+            key == System.Windows.Input.Key.LWin || key == System.Windows.Input.Key.RWin)
+        {
+            HotkeyBox.Text = string.Join(" + ", modifiers) + " + ...";
+            return;
+        }
+
+        // 记录按键
+        _currentKey = key.ToString();
+        StopRecording();
+    }
+
+    private void HotkeyBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        if (!_isRecordingHotkey)
+        {
+            StartRecording();
+        }
+    }
+
+    private void HotkeyBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (_isRecordingHotkey)
+        {
+            StopRecording();
+        }
     }
 
     private void OkButton_Click(object sender, RoutedEventArgs e)
