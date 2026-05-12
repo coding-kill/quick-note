@@ -57,7 +57,8 @@ public partial class SettingsWindow : Window
         if (_config.AutoStart)
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
-            key?.SetValue("QuickNote", System.Reflection.Assembly.GetExecutingAssembly().Location);
+            var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName ?? "";
+            key?.SetValue("QuickNote", exePath);
         }
         else
         {
