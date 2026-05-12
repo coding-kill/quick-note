@@ -1,0 +1,95 @@
+English
+Getting started
+Import notes
+User interface
+Editing and formatting
+Linking notes and files
+Files and folders
+Plugins
+Core plugins
+Audio recorder
+Backlinks
+Bookmarks
+Canvas
+Command palette
+Daily notes
+File explorer
+File recovery
+Footnotes view
+Format converter
+Graph view
+Note composer
+Outgoing links
+Outline
+Page preview
+Properties view
+Quick switcher
+Random note
+Search
+Slash commands
+Slides
+Tags view
+Templates
+Unique note creator
+Web viewer
+Word count
+Workspaces
+Bases
+Obsidian Publish
+Obsidian Sync
+Obsidian Web Clipper
+Extending Obsidian
+Contributing to Obsidian
+Licenses and payment
+Teams
+Obsidian
+Help and support
+Home
+Daily notes
+
+Daily notes is a core plugin that opens a note based on today's date, or creates it if it doesn't exist. Use daily notes to create journals, to-do lists, or daily logs for things you discovered during the day.
+
+To open today's daily note, either:
+
+Click Open today's daily note  in the ribbon.
+Run Open today's daily note from the Command palette.
+Use a hotkey for the Open today's daily note command.
+
+By default, Obsidian creates a new empty note named after today's date in the YYYY-MM-DD format.
+
+If you prefer to have your daily notes in a separate folder, you can set the New file location under plugin options to change where Obsidian creates new daily notes.
+Automatic subfolders
+Create a daily note from template 
+
+If your daily notes have the same structure, you can use a template to add pre-defined content to your daily notes when you create them.
+
+Create a new note named "Daily template" with the following text (or whatever makes sense to you!):
+
+# {{date:YYYY-MM-DD}}
+
+## Tasks
+
+- [ ]
+
+
+Open Settings.
+
+In the sidebar, click Daily notes under Plugin options.
+
+In the text box next to Template file location, select the "Daily template" note.
+
+Obsidian uses the template the next time you create a new daily note.
+
+Daily notes and properties 
+
+When the Daily notes plugin is activated and a date property is present within any note, Obsidian will automatically attempt to generate a link to the daily note for that specific day. For instance, if a note titled example.md includes a date property like 2023-01-01, this date will transform into a clickable link in the live preview section.
+
+
+
+
+Daily notes
+INTERACTIVE GRAPH
+ON THIS PAGE
+Create a daily note from template
+Daily notes and properties
+Powered by Obsidian Publish
